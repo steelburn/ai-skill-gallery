@@ -27,8 +27,8 @@ The three stages are separate commands so they can fail, run and scale independe
 
 The old gallery resolved everything at request time:
 
-1. `GET sitemap.xml` — 1 request, ~230 ms, 95 KB (agenticskills) or 2.9 MB across three sitemaps
-   for skills.sh;
+1. `GET sitemap.xml` — 1 request, ~230 ms, 95 KB (agenticskills) or one index plus 4 shards,
+   2.96 MB, for skills.sh;
 2. `GET <entry page>` **per row the user opened or installed** — ~170 ms each, 8 s timeout, and
    nothing shared between two users or two sessions.
 
@@ -72,8 +72,8 @@ conditional request (usually `304`, ~5 ms) or one brotli download of the catalog
 - **Self-describing.** `manifest.json` carries counts, per-source stats, the route map and a
   sha256 + size for every file, so `npm run verify` and any client can check what they got.
 - **Precompressed.** `.br` (quality 11) and `.gz` are written at build time; the server streams
-  them as-is. Brotli cuts the fully enriched 20 379-item catalog from 22.8 MB to 2.9 MB, and the
-list-only `index.json` from 8.0 MB to 1.2 MB.
+  them as-is. Brotli cuts the fully enriched 20 379-item catalog from 23.5 MB to 3.0 MB, and the
+  list-only `index.json` from 8.6 MB to 1.3 MB.
 - **Sharded.** Full catalog, light index, per-kind, per-source and per-category shards. A client
   can start with `index.json` and fetch a shard only if it needs the long fields.
 - **Categorized.** Every item carries one `category`, so the gallery can offer a browse rail without
@@ -83,7 +83,7 @@ list-only `index.json` from 8.0 MB to 1.2 MB.
   and `src/lib/categorize.js` classifies the rest (all of `skills.sh`) from name, repo, summary and
   description with a fixed, deterministic keyword table. No model call, no per-run drift; the
   category depends only on the item. `categories.json` carries the counts and
-  `categories/<id>.json` the rows, so a rail click is one ~15–240 KiB request.
+  `categories/<id>.json` the rows, so a rail click is one ~106 KB – 1.36 MB request.
 
 ## Server design
 

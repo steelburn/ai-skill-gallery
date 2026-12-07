@@ -3,8 +3,9 @@
 Pre-built, versioned snapshot of the **Skill & MCP gallery** that beeCode reads. One request
 (usually a `304`), no scraping of the source sites while the app is running.
 
-<https://github.com/steelburn/ai-skill-gallery> — source only: the generated snapshot (`data/`, ~72 MB)
-is gitignored, because every refresh writes new immutable files.
+<https://github.com/steelburn/ai-skill-gallery> — the working snapshot (`data/`, ~110 MiB) is
+gitignored, because every refresh writes new immutable files. The **published tree** (`v1/`, ~39 MiB,
+20 files) **is** committed: that is the pre-harvested data beeCode reads, served by GitHub Pages.
 
 ```
 agenticskills.io ─┐
@@ -20,9 +21,9 @@ row the user opened**, each with an 8 s timeout and a 30 min TTL. Measured from 
 | Path | Cost |
 | --- | --- |
 | old: list + open one row | **298 ms**, and every further row another page fetch (~30–300 ms each) |
-| old: skills.sh half | **+1 048 ms**, 2.96 MB of sitemaps, 38 422 URLs |
-| new: list only (`index.json`, brotli) | **88 ms**, 1.2 MB on the wire, one request |
-| new: full catalog (`catalog.json`, brotli) | **269 ms**, 2.9 MB on the wire, one request |
+| old: skills.sh half | **+1 048 ms**, 2.96 MB of sitemaps (4 files), 38 423 URLs |
+| new: list only (`index.json`, brotli) | **88 ms**, 1.3 MB on the wire, one request |
+| new: full catalog (`catalog.json`, brotli) | **269 ms**, 3.0 MB on the wire, one request |
 | new: warm revalidation | **5 ms**, **0 bytes** (`304`) |
 | new: one item / search / healthz | 5 / 26 / 3 ms |
 
@@ -30,7 +31,7 @@ The upstream work is not gone, it is moved: the harvest runs offline, incrementa
 and a client only ever downloads a finished snapshot.
 
 The snapshot carries a **summary, description and install command for all 20 379 items** (20 213 of
-them with an install command), so a client can paint the list from `index.json` (1.2 MB brotli) and
+them with an install command), so a client can paint the list from `index.json` (1.3 MB brotli) and
 pull a single item (441 B) only when a row is opened. A client that wants everything up front still
 reads `catalog.json` once instead of a page fetch per row.
 
@@ -57,7 +58,7 @@ npm run harvest -- --source skills.sh --max-details 2000 --budget 300   # repeat
 npm run build && npm run verify                                        # pending 0 -> publish
 ```
 
-The catalogue is fully backfilled as of snapshot `20261207T0346Z-a9ec401c`: 20 000 skills.sh pages
+The catalogue is fully backfilled as of snapshot `20261207T0507Z-bb78aa13`: 20 000 skills.sh pages
 plus 379 agenticskills pages read, 0 pending, 0 failed.
 
 ## Endpoints
@@ -69,11 +70,12 @@ plus 379 agenticskills pages read, 0 pending, 0 failed.
 | `GET /v1/catalog.json` | every item, fully materialised — one request for the whole gallery |
 | `GET /v1/index.json` | light projection: `id, kind, name, source, summary, url, category, detailState` — what a list needs |
 | `GET /v1/categories.json` | category index: 15 categories + `other`, with item counts, sorted by size |
-| `GET /v1/categories/{category}.json` | one category's rows (15–240 KiB), for a browse rail |
+| `GET /v1/categories/{category}.json` | one category's rows (~106 KB – 1.36 MB), for a browse rail |
 | `GET /v1/skills.json` · `GET /v1/mcp.json` | one kind only |
 | `GET /v1/sources/{source}.json` | one source only (`agenticskills`, `skills.sh`) |
 | `GET /v1/items/{id}.json` | one item; `id` may be URL-encoded or its base64url form |
 | `GET /v1/search?q=&kind=&source=&category=&limit=&offset=` | server-side filter, same item shape |
+| `GET /healthz` | `ok`, `snapshotId`, `ageSeconds`, counts — for uptime checks |
 
 The same catalogue is published as **static files** in `v1/`, so beeCode can run without a local
 service: <https://steelburn.github.io/ai-skill-gallery/v1/manifest.json>. That tree is a subset —
@@ -81,7 +83,6 @@ there is no `/items/{id}`, no `/sources/{source}` and no `/search`, because a re
 derive all three from `catalog.json`. Its `manifest.json` says so (`static: true`, a `paths` map
 without `item`/`search`, `br: 0`/`gz: 0` on every file), so a client can pick the static or the
 served mode from the manifest alone.
-| `GET /healthz` | `ok`, `snapshotId`, `ageSeconds`, counts — for uptime checks |
 
 Every response carries a strong `ETag` and `Cache-Control: public, max-age=<ttl>,
 stale-while-revalidate=86400`. Bodies ship as prebuilt brotli (`br`) or gzip, negotiated from
@@ -103,7 +104,8 @@ supported, so a browser preview can read the same URLs.
   when it states one (`agenticskills.io` prints a `BreadcrumbList` with a `/category/<slug>` entry;
   retired slugs such as `databases` are folded into the live `database`), and everything else —
   all of `skills.sh`, which has no per-item taxonomy — is classified from name, repo, summary and
-  description with a fixed keyword table. Deterministic: no model, no drift between runs.- **serve** (`src/server.js`) — read-only. Loads the snapshot into memory at start, reloads when
+  description with a fixed keyword table. Deterministic: no model, no drift between runs.
+- **serve** (`src/server.js`) — read-only. Loads the snapshot into memory at start, reloads when
   `manifest.json` changes on disk, and answers from memory. It never contacts a source site.
 
 Adding another catalogue means adding one adapter in `src/sources/` (see `index.js`); nothing

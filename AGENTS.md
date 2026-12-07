@@ -23,9 +23,9 @@ user is using the app.
 | `src/lib/` | dependency-free primitives: HTTP fetch (retry/backoff/concurrency), HTML text extraction, sitemaps, id encoding, category table (`categorize.js`), logging |
 | `src/sources/` | one adapter per upstream site: `agenticskills.js`, `skills-sh.js`, registry in `index.js` |
 | `src/harvest.js` | list -> detail orchestration, incremental cache, budgets, progress |
-| `src/catalog.js` | normalize/dedupe/validate, category index + shards, build shards + manifest + precompressed variants |
+| `src/catalog.js` | normalize/dedupe/validate, category index + shards, build shards + manifest + precompressed variants, `publishSnapshot()` for the static tree |
 | `src/server.js` | read-only HTTP server: manifest, catalog, shards, categories, per-item detail, search, healthz |
-| `src/cli/` | `harvest.js`, `build.js`, `serve.js`, `verify.js` |
+| `src/cli/` | `harvest.js`, `build.js`, `serve.js`, `verify.js`, `publish.js` |
 | `test/` | `node --test` suites plus captured upstream fixtures |
 | `docs/` | architecture, catalog format, beeCode integration, operations/update schedule |
 | `data/` | **generated** snapshot (gitignored) |
@@ -62,5 +62,7 @@ npm run check            # syntax + typecheck (tsc --checkJs) + tests
   Harvest is the only network step and it is cron-friendly (bounded, resumable, incremental).
 - **Politeness:** keep `--concurrency` low (default 6), send the identifying User-Agent, honour
   `Retry-After`, and never touch paths that `robots.txt` disallows (`/api/`, `/search`).
-- Snapshot files are immutable once written; a refresh writes a **new** `snapshotId` and moves
-  the manifest pointer. Never mutate a previously published snapshot in place.
+- Snapshot files in `data/` are immutable once written; a refresh writes a **new** `snapshotId` and
+  moves the manifest pointer. `v1/` is the one exception: it is a mirror meant to be **rewritten in
+  place** by `npm run publish:snapshot` (which prunes stale files), and it is committed. Run
+  `npm run verify -- --data v1` before committing it; never hand-edit or partially copy the tree.

@@ -39,7 +39,8 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/cache@v4          # the harvest cache is what makes this incremental
         with: { path: .cache/harvest, key: harvest-${{ github.run_id }}, restore-keys: harvest- }
-      - run: npm run refresh -- --concurrency 6 --budget 1500 --preview 200
+      - run: npm run harvest -- --concurrency 6 --budget 1500 --preview 200
+      - run: npm run build
       - run: npm run verify
       - run: npm run publish:snapshot          # data/ -> v1/, the tree Pages serves
       - run: |
@@ -72,9 +73,9 @@ read at least once. Measured throughput is ~6 pages/s at the default concurrency
 hours of wall clock spread over such rounds. Rounds are resumable: an interrupted run keeps every
 page it already read.
 
-Detail reads are also the only thing that grows the catalogue, so watch `manifest.files[0].br`:
-fully enriched, `catalog.json` is 2.9 MB brotli (22.8 MB raw) and the list-only `index.json` is
-1.2 MB brotli. A client that only needs the list should read `index.json` plus `/v1/items/<id>.json`
+Detail reads are also the only thing that grows the catalogue, so watch the `catalog.json` entry in
+`manifest.files`: fully enriched it is 3.0 MB brotli (23.5 MB raw) and the list-only `index.json` is
+1.3 MB brotli. A client that only needs the list should read `index.json` plus `/v1/items/<id>.json`
 on demand rather than pulling the whole catalogue.
 
 ## Freshness
@@ -149,8 +150,8 @@ Measured cost of one full refresh against the live sites:
 
 | Source | Requests | Data |
 | --- | --- | --- |
-| agenticskills | 1 sitemap + 379 pages | ~2.6 MB |
-| skills.sh | 3 sitemaps + N pages | 2.9 MB sitemaps, ~30 KB per page |
+| agenticskills | 1 sitemap (95 KB) + 379 pages | ~0.5 MB of records |
+| skills.sh | 1 sitemap index + 4 shards (2.96 MB) + N pages | ~30 KB per page, 34.3 MB of records fully backfilled |
 
 Defaults that keep this defensible: identifying User-Agent, `--concurrency 6`, conditional
 requests on every revalidation, `Retry-After` honoured, exponential backoff, `robots.txt`

@@ -20,7 +20,7 @@ boot
   ├─ read  <home>/gallery/snapshot.json      (last good catalog + etag)   → UI is instant
   └─ background: GET /v1/manifest.json  If-None-Match: <etag>
         ├─ 304  → nothing changed, done (one RTT, zero body)
-        └─ 200  → GET /v1/index.json  (brotli, ~1.2 MB) or /v1/catalog.json (~2.9 MB)
+        └─ 200  → GET /v1/index.json  (brotli, ~1.3 MB) or /v1/catalog.json (~3.0 MB)
                   → atomically replace snapshot.json + etag → refresh UI
 ```
 
@@ -30,7 +30,7 @@ boot
 - Only `/v1/items/<id>.json` needs a request at all, and only for a client that chose the light
   `index.json` instead of the full catalog.
 - A category rail reads `/v1/categories.json` (1.5 KiB) once and paints from `items` counts; a click
-  on a category fetches `/v1/categories/<id>.json` (15–240 KiB) instead of re-filtering 20 000 rows
+  on a category fetches `/v1/categories/<id>.json` (~106 KB – 1.36 MB) instead of re-filtering 20 000 rows
   client-side. Because every row in `index.json` also carries `category`, the rail still works
   offline against the cached index — the shard is an optimisation, not a requirement.
 

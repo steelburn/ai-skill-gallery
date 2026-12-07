@@ -28,8 +28,8 @@ falls back to `identity`.
 {
   "schema": "ai-skill-gallery/v1",
   "schemaVersion": 1,
-  "snapshotId": "20261207T0346Z-a9ec401c",
-  "generatedAt": "2026-12-07T03:50:57.104Z",
+  "snapshotId": "20261207T0507Z-bb78aa13",
+  "generatedAt": "2026-12-07T05:07:48.676Z",
   "etag": "\"<40 hex>\"",
   "ttlSeconds": 900,
   "counts": {
@@ -47,7 +47,7 @@ falls back to `identity`.
     "categories": "/v1/categories.json", "category": "/v1/categories/{category}.json",
     "search": "/v1/search?q={query}&category=&kind=&source=&limit="
   },
-  "files": [{ "path": "/v1/catalog.json", "bytes": 22984199, "br": 2947782, "gz": 4143783, "sha256": "..." }]
+  "files": [{ "path": "/v1/catalog.json", "bytes": 23481610, "br": 2982427, "gz": 4192800, "sha256": "..." }]
 }
 ```
 
@@ -169,7 +169,7 @@ should use. `other` is listed only when the catalog actually has items in it.
   ] }
 ```
 
-Same `IndexItem` rows as `index.json`, already filtered: 15–240 KiB raw instead of 8.4 MiB, so a
+Same `IndexItem` rows as `index.json`, already filtered: ~106 KB – 1.36 MB raw instead of 8.6 MB, so a
 click on the rail costs one small request instead of a full catalog download.
 
 ## The published static tree
