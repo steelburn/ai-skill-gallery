@@ -19,8 +19,8 @@
  */
 
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 
 /**
  * What is published. The single source of truth: `buildSnapshot({ publishDir })` imports this list
@@ -112,8 +112,10 @@ export async function publishFromSnapshot(outDir, publishDir, options = {}) {
     },
     static: true,
     published: {
-      directory: relative(source, target).split('\\').join('/') || basename(target),
-      snapshot: manifest.snapshot ?? manifest.snapshotId ?? manifest.id ?? null,
+      // The tree is addressed as /v1/... (see `paths`) whatever the directory is called on disk,
+      // so GitHub Pages has to serve it at the /v1 URL prefix.
+      directory: '/v1',
+      snapshot: manifest.snapshotId ?? manifest.snapshot ?? manifest.id ?? null,
       generatedAt: new Date().toISOString(),
       files: files.length,
       bytes,
@@ -169,6 +171,3 @@ async function exists(/** @type {string} */ path) {
 async function isDirectory(/** @type {string} */ path) {
   return (await stat(path)).isDirectory();
 }
-
-// `copyFile` is kept imported for the streaming path a future snapshot size may need.
-void copyFile;

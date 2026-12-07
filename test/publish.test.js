@@ -80,6 +80,7 @@ test('publishes the static subset and a manifest that lists exactly what is ther
   assert.equal(manifest.snapshot, '20260101T0000Z-test');
   assert.equal(manifest.static, true);
   assert.equal(manifest.published.snapshot, '20260101T0000Z-test');
+  assert.equal(manifest.published.directory, '/v1', 'the URL prefix, not the path relative to data/');
   assert.equal(manifest.published.files, 5);
   // Every file is raw: Pages compresses per request, so no variant is claimed.
   for (const file of manifest.files) {

@@ -204,9 +204,9 @@
   ],
   "static": true,
   "published": {
-    "directory": "../v1",
+    "directory": "/v1",
     "snapshot": "20261207T0507Z-bb78aa13",
-    "generatedAt": "2026-12-07T05:17:54.410Z",
+    "generatedAt": "2026-12-07T05:20:19.529Z",
     "files": 20,
     "bytes": 40811401
   }
