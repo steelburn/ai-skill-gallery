@@ -1,0 +1,57 @@
+# AGENTS.md
+
+Repository guide for AI agents working in `ai-skill-gallery`.
+
+## What this repo is
+
+The **upstream half** of beeCode's Skill & MCP gallery. beeCode (desktop) used to
+scrape `agenticskills.io` and `skills.sh` at runtime — one sitemap request plus one
+detail-page request per entry the user opened, each with an 8 s timeout. That is slow
+and fragile. This service moves all of that work offline:
+
+```
+harvest  ->  normalize  ->  snapshot (versioned, precompressed)  ->  serve  ->  beeCode (1 request)
+```
+
+beeCode only ever reads a pre-built snapshot. No third-party site is contacted while a
+user is using the app.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/lib/` | dependency-free primitives: HTTP fetch (retry/backoff/concurrency), HTML text extraction, sitemaps, id encoding, logging |
+| `src/sources/` | one adapter per upstream site: `agenticskills.js`, `skills-sh.js`, registry in `index.js` |
+| `src/harvest.js` | list -> detail orchestration, incremental cache, budgets, progress |
+| `src/catalog.js` | normalize/dedupe/validate, build shards + manifest + precompressed variants |
+| `src/server.js` | read-only HTTP server: manifest, catalog, shards, per-item detail, healthz |
+| `src/cli/` | `harvest.js`, `build.js`, `serve.js`, `verify.js` |
+| `test/` | `node --test` suites plus captured upstream fixtures |
+| `docs/` | architecture, catalog format, beeCode integration, operations/update schedule |
+| `data/` | **generated** snapshot (gitignored) |
+| `.cache/` | **generated** harvest cache (gitignored) |
+
+## Commands
+
+```bash
+npm run harvest          # fetch upstream (incremental; only new/changed pages)
+npm run build            # snapshot from the harvest cache (no network)
+npm run refresh          # harvest + build
+npm run serve            # serve data/ on http://127.0.0.1:8787
+npm run verify           # validate a built snapshot
+npm test                 # node:test suites
+npm run check            # syntax + typecheck (tsc --checkJs) + tests
+```
+
+## Rules
+
+- **Zero runtime dependencies.** Node >= 20, `node:` built-ins only. Do not add npm packages.
+- **JavaScript with JSDoc types**, checked by `tsc --noEmit --checkJs` (`npm run check`).
+- **Line endings:** the repo is CRLF. When editing multi-line text programmatically, normalise
+  to LF, transform, then write back as CRLF.
+- **Never fetch upstream in the request path.** The server reads files from `data/` only.
+  Harvest is the only network step and it is cron-friendly (bounded, resumable, incremental).
+- **Politeness:** keep `--concurrency` low (default 6), send the identifying User-Agent, honour
+  `Retry-After`, and never touch paths that `robots.txt` disallows (`/api/`, `/search`).
+- Snapshot files are immutable once written; a refresh writes a **new** `snapshotId` and moves
+  the manifest pointer. Never mutate a previously published snapshot in place.

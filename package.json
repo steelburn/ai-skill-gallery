@@ -1,0 +1,26 @@
+{
+  "name": "ai-skill-gallery",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pre-harvested Skill & MCP catalog snapshot that beeCode retrieves in a single cached request.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/steelburn/ai-skill-gallery.git"
+  },
+  "bugs": { "url": "https://github.com/steelburn/ai-skill-gallery/issues" },
+  "keywords": ["skills", "mcp", "catalog", "snapshot", "beecode", "agenticskills", "skills.sh"],
+  "type": "module",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "harvest": "node src/cli/harvest.js",
+    "build": "node src/cli/build.js",
+    "refresh": "node src/cli/harvest.js && node src/cli/build.js",
+    "serve": "node src/cli/serve.js",
+    "verify": "node src/cli/verify.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,7 @@
+node_modules/
+data/
+.cache/
+.tmp/
+*.log
+ado-code/
+.ado-code/
