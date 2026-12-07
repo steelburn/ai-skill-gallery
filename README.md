@@ -133,7 +133,11 @@ data/ .cache/  generated (gitignored)
 
 Done: harvest, snapshot, server, category index, tests, measured speed-up, and the **full detail
 backfill** — 20 379 items, every one with a summary and a category, `counts.pending` 0 (snapshot
-`20261207T0442Z-bb78aa13`). Every item carries one of 15 categories (`other` holds 5.1 %);
+`20261207T0507Z-bb78aa13`). Every item carries one of 15 categories (`other` holds 5.1 %);
 `agenticskills` categories come from the upstream breadcrumb (379/379), `skills.sh` ones are derived.
+The snapshot is also **published as static files** in `v1/` and served by GitHub Pages, so beeCode
+can read the pre-harvested catalogue without running this service:
+<https://steelburn.github.io/ai-skill-gallery/v1/manifest.json> (20 files, 38.9 MiB, every file
+hash-verified against the committed manifest).
 Next: the **scheduled refresh** (documented in `docs/operations.md`, not yet wired to a scheduler)
 and the client switch in beeCode.

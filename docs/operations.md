@@ -32,6 +32,7 @@ on:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,14 +41,21 @@ jobs:
         with: { path: .cache/harvest, key: harvest-${{ github.run_id }}, restore-keys: harvest- }
       - run: npm run refresh -- --concurrency 6 --budget 1500 --preview 200
       - run: npm run verify
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: data }
+      - run: npm run publish:snapshot          # data/ -> v1/, the tree Pages serves
+      - run: |
+          git config user.name  github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add v1
+          git commit -m "Refresh the published snapshot" || true
+          git push
 ```
 
-Publishing `data/` as static files works because the server only ever reads five JSON files and
-their `.br`/`.gz` siblings. On a static host, `/v1/items/<id>.json` and `/v1/search` are not
-available — a client then downloads `catalog.json` and does both in memory, which is exactly what
-`docs/integration-beecode.md` describes.
+The committed `v1/` tree *is* the published catalogue: GitHub Pages (source: `main`, folder `/`)
+serves it at `/v1/...`, which is the same schema the service serves. Pages compresses per request,
+so the tree carries no `.br`/`.gz` siblings, and `/v1/items/<id>.json` and `/v1/search` do not exist
+there — a client then downloads `catalog.json` and does both in memory, which is exactly what
+`docs/integration-beecode.md` describes. If committing ~39 MiB per refresh becomes a problem, the
+same tree can be uploaded with `actions/upload-pages-artifact` instead; only the transport changes.
 
 ### Backfill of unharvested rows
 
