@@ -3,6 +3,9 @@
 Pre-built, versioned snapshot of the **Skill & MCP gallery** that beeCode reads. One request
 (usually a `304`), no scraping of the source sites while the app is running.
 
+<https://github.com/steelburn/ai-skill-gallery> — source only: the generated snapshot (`data/`, ~72 MB)
+is gitignored, because every refresh writes new immutable files.
+
 ```
 agenticskills.io ─┐
                   ├─ harvest ─ normalize ─ snapshot (immutable, precompressed) ─ serve ─ beeCode
