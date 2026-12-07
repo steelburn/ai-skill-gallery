@@ -29,6 +29,7 @@ user is using the app.
 | `test/` | `node --test` suites plus captured upstream fixtures |
 | `docs/` | architecture, catalog format, beeCode integration, operations/update schedule |
 | `data/` | **generated** snapshot (gitignored) |
+| `v1/` | published static subset of `data/`, committed and served by GitHub Pages |
 | `.cache/` | **generated** harvest cache (gitignored) |
 
 ## Commands
@@ -39,6 +40,7 @@ npm run build            # snapshot from the harvest cache (no network)
 npm run refresh          # harvest + build
 npm run serve            # serve data/ on http://127.0.0.1:8787
 npm run verify           # validate a built snapshot
+npm run publish:snapshot # copy the static subset of a verified snapshot into v1/ (no network)
 npm test                 # node:test suites
 npm run check            # syntax + typecheck (tsc --checkJs) + tests
 ```

@@ -42,7 +42,8 @@ npm run build            # .cache/harvest -> data/ (no network)
 npm run refresh          # harvest + build
 npm run serve            # http://127.0.0.1:8787
 npm run verify           # hash/count/schema checks on data/
-npm run check            # syntax + 52 tests
+npm run publish:snapshot # copy the static subset into v1/ (committed; served by GitHub Pages)
+npm run check            # syntax + 79 tests
 ```
 
 First run against the live sites (379 agenticskills entries, 20 000 skills.sh entries listed):
@@ -73,6 +74,13 @@ plus 379 agenticskills pages read, 0 pending, 0 failed.
 | `GET /v1/sources/{source}.json` | one source only (`agenticskills`, `skills.sh`) |
 | `GET /v1/items/{id}.json` | one item; `id` may be URL-encoded or its base64url form |
 | `GET /v1/search?q=&kind=&source=&category=&limit=&offset=` | server-side filter, same item shape |
+
+The same catalogue is published as **static files** in `v1/`, so beeCode can run without a local
+service: <https://steelburn.github.io/ai-skill-gallery/v1/manifest.json>. That tree is a subset —
+there is no `/items/{id}`, no `/sources/{source}` and no `/search`, because a read-only client can
+derive all three from `catalog.json`. Its `manifest.json` says so (`static: true`, a `paths` map
+without `item`/`search`, `br: 0`/`gz: 0` on every file), so a client can pick the static or the
+served mode from the manifest alone.
 | `GET /healthz` | `ok`, `snapshotId`, `ageSeconds`, counts — for uptime checks |
 
 Every response carries a strong `ETag` and `Cache-Control: public, max-age=<ttl>,
@@ -107,9 +115,10 @@ else changes.
 src/lib/       fetch+retry+concurrency, HTML text helpers, sitemaps, ids, categorize, logger, args
 src/sources/   agenticskills.js, skills-sh.js, registry
 src/harvest.js cache.js catalog.js server.js types.js
-src/cli/       harvest.js build.js serve.js verify.js
-test/          73 tests + captured upstream fixtures (real pages from both sites)
+src/cli/       harvest.js build.js serve.js verify.js publish.js
+test/          79 tests + captured upstream fixtures (real pages from both sites)
 docs/          architecture, catalog format, beeCode integration, operations
+v1/            published static tree, committed and served by GitHub Pages (~39 MiB)
 data/ .cache/  generated (gitignored)
 ```
 

@@ -90,9 +90,34 @@ A refresh never deletes data it could not read: a failing listing keeps the prev
 2. `npm run verify` — hashes, sizes, counts, schema, id round-trips, and the category index (every
    category shard must agree with `categories.json`, and no item may wear a category the index does
    not list). **Must exit 0.**
-3. Publish `data/` (rsync, upload-pages-artifact, object storage, or a container build).
+3. `npm run publish:snapshot` — copy the static subset into `v1/`, commit it and push. GitHub Pages
+   serves it at <https://steelburn.github.io/ai-skill-gallery/v1/manifest.json>, which is what
+   beeCode falls back to when it has no local service.
 4. The server picks up the new `manifest.json` within `--refresh` ms (default 15 s); clients see a
    new `ETag` and revalidate on their next poll.
+
+### What `publish:snapshot` does
+
+It publishes an **already verified** snapshot: no network, no rebuild, ~2 s for 39 MiB.
+
+| | |
+| --- | --- |
+| copied | `catalog.json`, `index.json`, `mcp.json`, `categories.json`, `categories/<id>.json` |
+| dropped | `.br`/`.gz` (Pages compresses per request), `skills.json` and `sources/*.json` (projections of `catalog.json`) |
+| written | `manifest.json` (`static: true`, `published` block) and `.nojekyll` |
+| pruned | every file this run did not put there — a retired category must not stay fetchable |
+| guarded | each file is re-hashed against the manifest; a mismatch aborts before anything is replaced |
+
+Exactly one directory (`v1/`) is written, so a refresh replaces it in place instead of adding a
+snapshot per run. That trades audit history for repository size: every push of a changed `v1/`
+starts a new blob set in git (~39 MiB of JSON, which does not compress well across snapshots), so
+the repository grows with every refresh rather than with every file. If that becomes a problem, the
+snapshot can be published as a Pages *artifact* instead of a commit — the tree is identical, only
+the transport changes.
+
+GitHub Pages must be set to **branch `main`, folder `/`** (not `/v1`), because the manifest and the
+client refer to paths as `/v1/...`. The repository root carries a `.nojekyll` so Pages serves the
+JSON as-is.
 
 `data/history.jsonl` accumulates one line per snapshot — cheap audit trail for "what did we serve
 on date X".

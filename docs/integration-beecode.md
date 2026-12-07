@@ -7,6 +7,12 @@ replacement: read a snapshot, keep it on disk, revalidate with one conditional r
 Nothing in the snapshot requires a protocol change — the shapes are the existing
 `GalleryItem` / `GalleryDetail` types from `src/shared/protocol.ts`.
 
+Two transports serve the same schema: the local service (`http://127.0.0.1:8787/v1/...`, every route)
+and the committed static tree on GitHub Pages
+(`https://steelburn.github.io/ai-skill-gallery/v1/...`, catalog/index/mcp/categories only). Read
+`manifest.paths` and `manifest.static` and use what the manifest advertises — the client needs no
+per-route knowledge, and a missing `paths.item` simply means "look the id up in `catalog.json`".
+
 ## 1. Client algorithm
 
 ```

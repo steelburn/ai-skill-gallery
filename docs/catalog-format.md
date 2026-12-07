@@ -172,6 +172,24 @@ should use. `other` is listed only when the catalog actually has items in it.
 Same `IndexItem` rows as `index.json`, already filtered: 15–240 KiB raw instead of 8.4 MiB, so a
 click on the rail costs one small request instead of a full catalog download.
 
+## The published static tree
+
+`npm run publish:snapshot` writes a subset of the snapshot to `v1/`, which is committed and served
+by GitHub Pages (`https://steelburn.github.io/ai-skill-gallery/v1/...`). It keeps the schema and the
+`files`/`counts` shape, with the differences below — all of them visible in the manifest, so a
+client switches on `manifest.static` instead of guessing.
+
+| | served snapshot (`data/`) | published tree (`v1/`) |
+| --- | --- | --- |
+| `manifest.static` | absent | `true` |
+| `files[].br` / `.gz` | brotli/gzip size, `0` when compression does not help | always `0` — Pages compresses per request |
+| `paths` | `item`, `search`, `source` included | only `manifest`, `catalog`, `index`, `mcp`, `categories`, `category` |
+| `published` | absent | `{ directory, snapshot, generatedAt, files, bytes }` |
+
+Item lookup in static mode is a map lookup over `catalog.json`: there is no per-item file to fetch.
+`v1/manifest.json` lists exactly the files the tree contains, so `npm run verify -- --data v1` and a
+client-side hash check work unchanged.
+
 ## `IndexItem`
 
 `{ id, kind, name, source, summary?, url, category, detailState }` — the fields a list row renders,

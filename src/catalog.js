@@ -11,12 +11,13 @@
  */
 
 import { brotliCompressSync, constants as zlibConstants, gzipSync } from 'node:zlib';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { HarvestCache } from './cache.js';
 import { CATEGORIES, OTHER_ID, canonicalCategoryId, categorize, categoryLabel } from './lib/categorize.js';
 import { fingerprint } from './lib/ids.js';
+import { PUBLISHED_PATHS } from './publish.js';
 
 export const SCHEMA = 'ai-skill-gallery/v1';
 
@@ -241,6 +242,7 @@ function snapshotStamp(date) {
  * @typedef {object} BuildOptions
  * @property {string} cacheDir
  * @property {string} outDir
+ * @property {string} [publishDir]  also write the static subset (see `publishSnapshot`) here
  * @property {string[]} [sources]     restrict to these sources
  * @property {number} [ttlSeconds]    suggested client revalidation interval
  * @property {Date} [now]
@@ -249,10 +251,10 @@ function snapshotStamp(date) {
 
 /**
  * @param {BuildOptions} options
- * @returns {Promise<{ manifest: any, report: { total: number, byKind: Record<string, number>, bySource: Record<string, number>, skipped: number, outDir: string } }>}
+ * @returns {Promise<{ manifest: any, report: { total: number, byKind: Record<string, number>, bySource: Record<string, number>, skipped: number, outDir: string, published: { dir: string, files: number, bytes: number, pruned: number } | null } }>}
  */
 export async function buildSnapshot(options) {
-  const { cacheDir, outDir, ttlSeconds = 900, now = new Date(), log } = options;
+  const { cacheDir, outDir, publishDir, ttlSeconds = 900, now = new Date(), log } = options;
   const cache = await HarvestCache.open(cacheDir);
   const sourceIds = options.sources?.length ? options.sources : undefined;
 
@@ -411,6 +413,8 @@ export async function buildSnapshot(options) {
 
   await appendHistory(outDir, { snapshotId, generatedAt, counts, sources: sourceReports });
 
+  const published = publishDir ? await publishSnapshot(outDir, resolve(publishDir), artifacts, manifest, log) : null;
+
   log?.info('snapshot built', { snapshotId, total: counts.total, pending: counts.pending, catalogBytes: artifacts[0].bytes, catalogBr: artifacts[0].br, manifestBytes: manifestArtifact.bytes });
   return {
     manifest,
@@ -420,8 +424,126 @@ export async function buildSnapshot(options) {
       bySource: Object.fromEntries(sourceReports.map((source) => [source.sourceId, source.items])),
       skipped,
       outDir,
+      published,
     },
   };
+}
+
+/**
+ * The subset that is committed to git and served by a static origin (GitHub Pages).
+ *
+ * Left out on purpose:
+ *
+ *   - the `.br`/`.gz` siblings. A static host compresses per request, so the variants cost a third
+ *     of the repository for bytes nobody downloads.
+ *   - `skills.json` and `sources/<source>.json`. Both are projections of `catalog.json` that a
+ *     static client can apply itself, and together they are larger than the catalog.
+ *
+ * What is left is what a read-only client cannot derive: the catalog with the long fields, the
+ * light index, the MCP shard and the category index with its shards. ~34 MiB instead of ~110 MiB.
+ *
+ * The tree gets its own `manifest.json` listing exactly the files it contains, so `npm run verify`
+ * and a client's integrity check work against the published tree unchanged.
+ */
+/**
+ * @param {string} outDir
+ * @param {string} publishDir
+ * @param {{ path: string, bytes: number, br: number, gz: number, sha256: string }[]} artifacts
+ * @param {any} manifest
+ * @param {import('./lib/logger.js').Logger} [log]
+ */
+async function publishSnapshot(outDir, publishDir, artifacts, manifest, log) {
+  if (publishDir === resolve(outDir)) throw new Error('--publish must not point at the snapshot directory itself');
+  if (await exists(join(publishDir, '.git'))) throw new Error(`refusing to publish into ${publishDir}: it is a repository root`);
+
+  const relativeOf = (/** @type {string} */ absolutePath) =>
+    absolutePath.slice(resolve(outDir).length).replace(/\\/g, '/').replace(/^\/+/, '');
+
+  const selected = artifacts.filter((artifact) => PUBLISHED_PATHS.some((pattern) => pattern.test(relativeOf(artifact.path))));
+  const wanted = new Set(selected.map((artifact) => relativeOf(artifact.path)));
+
+  for (const artifact of selected) {
+    const relative = relativeOf(artifact.path);
+    const target = join(publishDir, relative);
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(artifact.path, target);
+  }
+
+  // A category that disappeared would otherwise leave its shard in the tree forever, where a
+  // client can still fetch it and see items the catalog no longer has.
+  const pruned = await prune(publishDir, wanted);
+
+  const publishedManifest = {
+    ...manifest,
+    published: {
+      root: '/v1',
+      static: true,
+      files: selected.length,
+      note: 'raw files only: no .br/.gz siblings, no skills.json / sources/*.json projections',
+    },
+    files: selected.map((artifact) => ({
+      path: `/v1/${relativeOf(artifact.path)}`,
+      bytes: artifact.bytes,
+      br: 0,
+      gz: 0,
+      sha256: artifact.sha256,
+    })),
+  };
+  await writeFile(join(publishDir, 'manifest.json'), `${JSON.stringify(publishedManifest, null, 2)}\n`, 'utf8');
+
+  const bytes = selected.reduce((sum, artifact) => sum + artifact.bytes, 0);
+  log?.info('published static tree', { dir: publishDir, files: selected.length, bytes, pruned });
+  return { dir: publishDir, files: selected.length, bytes, pruned };
+}
+
+/**
+ * Delete every file in `dir` that is not one of `keep` (recursively). Only used on a generated
+ * tree, and only after `publishSnapshot` has refused to touch a repository root.
+ *
+ * @param {string} dir
+ * @param {Set<string>} keep
+ * @returns {Promise<number>} how many files were removed
+ */
+async function prune(dir, keep) {
+  let removed = 0;
+  /** @param {string} current @param {string} prefix */
+  const walk = async (current, prefix) => {
+    /** @type {import('node:fs').Dirent[]} */
+    let entries;
+    try {
+      entries = await readdir(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const absolute = join(current, entry.name);
+      if (entry.isDirectory()) {
+        await walk(absolute, relative);
+        continue;
+      }
+      if (keep.has(relative) || relative === 'manifest.json') continue;
+      await rm(absolute, { force: true });
+      removed += 1;
+    }
+  };
+  await walk(dir, '');
+  return removed;
+}
+
+/**
+ * Small local helper: does this path exist? `stat` throws for a missing file, which is the answer.
+ *
+ * @param {string} path
+ * @returns {Promise<boolean>}
+ */
+async function exists(path) {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

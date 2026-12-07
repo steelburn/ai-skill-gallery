@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 /**
  * `npm run build` — harvest cache -> `data/` snapshot. No network access.
+ *
+ * `--publish <dir>` additionally writes the static subset that is committed to git and served by
+ * GitHub Pages (`npm run publish:snapshot`, default `v1/`).
  */
 
 import { resolve } from 'node:path';
@@ -19,6 +22,7 @@ const log = createLogger({ quiet: boolFlag(flags.quiet), verbose: boolFlag(flags
 const { manifest, report } = await buildSnapshot({
   cacheDir: resolve(stringFlag(flags, 'cache', '.cache/harvest')),
   outDir: resolve(stringFlag(flags, 'out', 'data')),
+  publishDir: stringFlag(flags, 'publish') ? resolve(stringFlag(flags, 'publish')) : undefined,
   sources: listFlag(flags, 'source'),
   ttlSeconds: numberFlag(flags, 'ttl', 900),
   log,
@@ -35,5 +39,11 @@ if (boolFlag(flags.json)) {
   }
   for (const file of manifest.files) {
     log.out(`  ${file.path}  ${(file.bytes / 1024).toFixed(1)} KiB raw, ${(file.br / 1024).toFixed(1)} KiB br`);
+  }
+  if (report.published) {
+    log.out(
+      `  published ${report.published.files} file(s), ${(report.published.bytes / 1048576).toFixed(1)} MiB -> ${report.published.dir}` +
+        (report.published.pruned ? ` (pruned ${report.published.pruned} stale file(s))` : ''),
+    );
   }
 }

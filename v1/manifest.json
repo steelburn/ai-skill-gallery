@@ -1,0 +1,213 @@
+{
+  "schema": "ai-skill-gallery/v1",
+  "schemaVersion": 1,
+  "snapshotId": "20261207T0507Z-bb78aa13",
+  "generatedAt": "2026-12-07T05:07:48.676Z",
+  "etag": "\"5b035aab0b94e96d51e1388936d401549fa1172a\"",
+  "ttlSeconds": 900,
+  "counts": {
+    "total": 20379,
+    "skill": 20201,
+    "mcp": 178,
+    "withSummary": 20379,
+    "withInstall": 20213,
+    "withPreview": 0,
+    "pending": 0,
+    "failed": 0,
+    "byCategory": {
+      "productivity": 3206,
+      "marketing": 2005,
+      "design": 1829,
+      "agents": 1774,
+      "web-development": 1552,
+      "devops": 1489,
+      "testing": 1215,
+      "other": 1043,
+      "ai-ml": 1031,
+      "documents": 993,
+      "backend": 968,
+      "data-science": 865,
+      "security": 859,
+      "mobile": 698,
+      "database": 591,
+      "seo": 261
+    },
+    "withSourceCategory": 379
+  },
+  "sources": [
+    {
+      "sourceId": "agenticskills",
+      "listedAt": "2026-12-07T04:36:03.232Z",
+      "items": 379,
+      "details": 379,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "sourceId": "skills.sh",
+      "listedAt": "2026-12-07T04:07:25.680Z",
+      "items": 20000,
+      "details": 20002,
+      "pending": 0,
+      "failed": 0
+    }
+  ],
+  "paths": {
+    "manifest": "/v1/manifest.json",
+    "catalog": "/v1/catalog.json",
+    "index": "/v1/index.json",
+    "mcp": "/v1/mcp.json",
+    "categories": "/v1/categories.json",
+    "category": "/v1/categories/{id}.json"
+  },
+  "files": [
+    {
+      "path": "/v1/catalog.json",
+      "bytes": 23481610,
+      "br": 0,
+      "gz": 0,
+      "sha256": "bb78aa13b2bc4faa5f794191498009d78d84e3d20bcb888bba667cced90b1fca"
+    },
+    {
+      "path": "/v1/index.json",
+      "bytes": 8612940,
+      "br": 0,
+      "gz": 0,
+      "sha256": "0fade5da328650eb327197dcd8f745a5eb4e2773f1f2bb82ebcf78a135a7cb02"
+    },
+    {
+      "path": "/v1/mcp.json",
+      "bytes": 100758,
+      "br": 0,
+      "gz": 0,
+      "sha256": "6e03cf3633d77aad193a4eec7f9e1a107905e876aeac19186d03fdd68ff8642c"
+    },
+    {
+      "path": "/v1/categories.json",
+      "bytes": 1564,
+      "br": 0,
+      "gz": 0,
+      "sha256": "97f4fffe81ca5b88178a3e4ec744fb2da5745641090da385538ace6b44f23f34"
+    },
+    {
+      "path": "/v1/categories/productivity.json",
+      "bytes": 1356875,
+      "br": 0,
+      "gz": 0,
+      "sha256": "0fb6036a82617637a91d2c921c9f571635f5d4e22ee0b0a8a245e052cf5b443b"
+    },
+    {
+      "path": "/v1/categories/marketing.json",
+      "bytes": 869662,
+      "br": 0,
+      "gz": 0,
+      "sha256": "ae3a89576866ae865a89c7ed2ade5b1d634f1634986dc2ad7414dbe06365d5a7"
+    },
+    {
+      "path": "/v1/categories/design.json",
+      "bytes": 759994,
+      "br": 0,
+      "gz": 0,
+      "sha256": "5ba3413480f45c74df3f39179cfbe07dfafd8dc3f6c13f35dd54b34b9b1120c6"
+    },
+    {
+      "path": "/v1/categories/agents.json",
+      "bytes": 749052,
+      "br": 0,
+      "gz": 0,
+      "sha256": "2ed76d85da53ee1c54f3fbaf75aa70c21121c843c7007638bd7d220f94c91e9c"
+    },
+    {
+      "path": "/v1/categories/web-development.json",
+      "bytes": 662314,
+      "br": 0,
+      "gz": 0,
+      "sha256": "eb7e6a8f86389ae85175fffda028f21c2c852fd9d76e7a1ecd08447b6f900e9d"
+    },
+    {
+      "path": "/v1/categories/devops.json",
+      "bytes": 628221,
+      "br": 0,
+      "gz": 0,
+      "sha256": "e6ddd7535acf172efb930172aa2227bbf5f70fba3eb7db30aec1cd10c2ddd0de"
+    },
+    {
+      "path": "/v1/categories/testing.json",
+      "bytes": 502026,
+      "br": 0,
+      "gz": 0,
+      "sha256": "a8953b306837cb1e507daf308416d9fb5c60b4bcb1d31ba8d10c5f1ae42569d4"
+    },
+    {
+      "path": "/v1/categories/other.json",
+      "bytes": 431199,
+      "br": 0,
+      "gz": 0,
+      "sha256": "961bc38c14548aedc6a95cd876119b1c782983ad46e0523b957497db33a5c464"
+    },
+    {
+      "path": "/v1/categories/ai-ml.json",
+      "bytes": 429176,
+      "br": 0,
+      "gz": 0,
+      "sha256": "876e64fec6e472922f5ccb74dec91009183ea6ea0cdd52d06ee7618027e5ef56"
+    },
+    {
+      "path": "/v1/categories/documents.json",
+      "bytes": 420413,
+      "br": 0,
+      "gz": 0,
+      "sha256": "faa55aef6f865daa43b089a85059e28df8777420caa714b5506c697179128a78"
+    },
+    {
+      "path": "/v1/categories/backend.json",
+      "bytes": 409884,
+      "br": 0,
+      "gz": 0,
+      "sha256": "1fafe6086495b65eb3dc275ecd3b7d93796e581ec6da0eefbec7e5da2de31a37"
+    },
+    {
+      "path": "/v1/categories/data-science.json",
+      "bytes": 377384,
+      "br": 0,
+      "gz": 0,
+      "sha256": "24361536eaa9ccec3eaba16ed895268aee8436c2c36a0b6b916fc4b9bbe9e548"
+    },
+    {
+      "path": "/v1/categories/security.json",
+      "bytes": 369090,
+      "br": 0,
+      "gz": 0,
+      "sha256": "ea5e5023821211b08391846ed900d78c4434dc78427af4c5b204c8f3e6470788"
+    },
+    {
+      "path": "/v1/categories/mobile.json",
+      "bytes": 296839,
+      "br": 0,
+      "gz": 0,
+      "sha256": "b7bcf947d97376d992f8069351af70d2c8b580dd3fa72f1767de9dff73c707e4"
+    },
+    {
+      "path": "/v1/categories/database.json",
+      "bytes": 246310,
+      "br": 0,
+      "gz": 0,
+      "sha256": "6a15728e76ea34aacbf94788a1d7df0eaf7cb48ba14633bb24ac366e8959cabe"
+    },
+    {
+      "path": "/v1/categories/seo.json",
+      "bytes": 106090,
+      "br": 0,
+      "gz": 0,
+      "sha256": "8b134c5b239d777e09d2cff5c8291f0a7784a8860dd08564b27b7702322a8178"
+    }
+  ],
+  "static": true,
+  "published": {
+    "directory": "../v1",
+    "snapshot": "20261207T0507Z-bb78aa13",
+    "generatedAt": "2026-12-07T05:17:54.410Z",
+    "files": 20,
+    "bytes": 40811401
+  }
+}

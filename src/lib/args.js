@@ -131,8 +131,15 @@ export const HELP = {
 
   --cache <dir>        harvest cache directory (default .cache/harvest)
   --out <dir>          snapshot directory (default data)
+  --publish <dir>      also write the static subset (raw files only) here, e.g. v1
   --source <id[,id]>   restrict to a source
   --ttl <seconds>      suggested client revalidation interval (default 900)
+  --quiet --verbose --json
+`,
+  publish: `Usage: npm run publish:snapshot -- [options]
+
+  --data <dir>         snapshot to read (default data)
+  --out <dir>          static directory to write (default v1)
   --quiet --verbose --json
 `,
   serve: `Usage: npm run serve -- [options]

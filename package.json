@@ -19,6 +19,7 @@
     "refresh": "node src/cli/harvest.js && node src/cli/build.js",
     "serve": "node src/cli/serve.js",
     "verify": "node src/cli/verify.js",
+    "publish:snapshot": "node src/cli/publish.js",
     "test": "node --test test/*.test.js",
     "check": "node scripts/check.js"
   },
